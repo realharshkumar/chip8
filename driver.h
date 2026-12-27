@@ -3,4 +3,5 @@
 void driver ()
 {
     registers REGISTER;
+    memory MEMORY;
 }
