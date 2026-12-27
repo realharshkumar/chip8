@@ -1,9 +1,15 @@
 #include "driver.h"
 #include <iostream>
 
-int main ()
+int main (int argc, char* argv[])
 {
     std::cout<<"Starting emulator...."<<std::endl;
-    driver();
+    
+    if (argc==2) {
+        driver DRIVER(argv[1]);
+    } else if (argc==1) {
+        driver DRIVER;
+    }
+
     std::cout<<"Emulator stopped peacefully!"<<std::endl;
 }

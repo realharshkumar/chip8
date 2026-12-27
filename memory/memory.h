@@ -5,12 +5,13 @@
 */
 
 #include "../using.h"
+#include <fstream>
 
 class memory {
 public:
-    memory() = default;
-
+    memory(char* rom_path);
+    memory() = default; // to remove when the storage is implemented
     // getters later on
 private:
-    array<u8, 4096> ram;
+    std::array<u8, 4096> ram{};
 };

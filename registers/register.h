@@ -7,7 +7,6 @@ PC (program counter)                -   16bit
 SP (stack pointer)                  -   8bit
 */
 
-#include <array>
 #include "../using.h"
 
 class registers {
