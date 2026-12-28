@@ -1,33 +1,52 @@
 #include "register.h"
 
-u8 registers::get_V (int i)
+u8 registers::get_V (u8 i)
 {
-    assert(i>=0 && i<=15);
+    if (i<0 || i>15) {
+        throw std::runtime_error("Not a legal general purpose register number!");
+    }
     return general_purpose_registers.at(i);
+}
+
+void registers::set_V (u8 i, u8 value)
+{
+    if (i<0 || i>15) {
+        throw std::runtime_error("Not a legal general purpose register number!");
+    }
+    general_purpose_registers[i] = value;
 }
 
 u8 registers::get_timer (std::string timer)
 {
     if (timer=="delay") {
         return special_purpose_registers.at(0);
-    } else if (time=="sound") {
+    } else if (timer=="sound") {
         return special_purpose_registers.at(1);
     } else {
         throw std::invalid_argument("invalid timer name");
     }
 }
 
-inline u16 get_I ()
+u16 registers::get_I ()
 {
     return I;
 }
 
-inline u16 get_PC ()
+void registers::set_I (u16 value)
+{
+    I = value;
+}
+
+u16 registers::get_PC ()
 {
     return PC;
 }
+void registers::set_PC (u16 updated_PC_value)
+{
+    PC = updated_PC_value;
+}
 
-inline u8 get_SP ()
+u8 registers::get_SP ()
 {
     return SP;
 }

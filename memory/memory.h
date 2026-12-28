@@ -3,6 +3,7 @@
 |_  Interpreter -   512B
 |_  Program     -   3584B
 */
+#pragma once
 
 #include "../using.h"
 #include <fstream>
@@ -11,7 +12,8 @@ class memory {
 public:
     memory(char* rom_path);
     memory() = default; // to remove when the storage is implemented
-    // getters later on
+    
+    u8 value_at(u16);
 private:
-    std::array<u8, 4096> ram{};
+    ram RAM{};
 };

@@ -2,8 +2,6 @@
 #include "../using.h"
 #include <cctype>
 
-#include <iostream> // to remove when testing is done
-
 using namespace io;
 
 keyboard::keyboard () 

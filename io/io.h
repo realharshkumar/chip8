@@ -9,6 +9,7 @@ Input:
 Output:
     SDL window
 */
+#pragma once
 
 #include <SDL3/SDL.h>
 #include <map>
@@ -30,11 +31,13 @@ namespace io {
         display();
         ~display();
         
-        void render_default();
-        void clear_render();
+        void present();
+        void clear();
+        bool draw_row(u8, u8, u8);
 
         private:
         SDL_Window* window;
         SDL_Renderer* renderer;
+        pixels PIXELS{};
     };
 }

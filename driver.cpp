@@ -28,9 +28,16 @@ void driver::start_game ()
             } else {
                 KEYBOARD.set_key_state(event);
             }
-
         }
-        // DISPLAY.present();
+
+        // Fetch for interpreter
+        {
+            u16 pc = REGISTERS.get_PC();
+            INTERPRETER.run(MEMORY, REGISTERS, DISPLAY);
+        }
+
+        DISPLAY.present();
+
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
     }
 }

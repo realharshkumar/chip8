@@ -1,5 +1,4 @@
-#ifndef USING_MACRO
-#define USING_MACRO
+#pragma once
 
 #include <cinttypes>
 #include <string>
@@ -9,4 +8,7 @@
 using u8 = uint8_t;
 using u16 = uint16_t;
 
-#endif
+using ram = std::array<u8, 4096>;
+using nibble_2 = std::pair<u8, u8>;
+using nibble_4 = std::array<u8, 4>;
+using pixels = std::array<bool, 64*32>;

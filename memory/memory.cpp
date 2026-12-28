@@ -27,12 +27,17 @@ memory::memory (char* rom_path)
         throw std::runtime_error("Could not open ROM file");
     } else {
         int i = 0x200;
-        while (i<4096 && game_code.read(reinterpret_cast<char*> (&ram[i]), 1)) {
+        while (i<4096 && game_code.read(reinterpret_cast<char*> (&RAM[i]), 1)) {
             i++;
         }
 
         for (int i=0x050;i<=0x09F;i++) {
-            ram[i] = font_data[i-0x50];
+            RAM[i] = font_data[i-0x50];
         }
     }
+}
+
+u8 memory::value_at (u16 addr)
+{
+    return RAM[addr];
 }
