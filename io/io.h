@@ -8,17 +8,21 @@ Input:
 
 Output:
     SDL window
-    // to be updated
 */
 
 #include <SDL3/SDL.h>
+#include <map>
+#include "../using.h"
 
 namespace io {
     class keyboard {
         public:
+        keyboard();
+        void set_key_state (const SDL_Event& event);
 
         private:
-
+        std::array<bool ,16> key_state;
+        std::map<SDL_Scancode, char> key_map;
     };
 
     class display {
@@ -32,6 +36,5 @@ namespace io {
         private:
         SDL_Window* window;
         SDL_Renderer* renderer;
-
     };
 }

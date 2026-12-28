@@ -1,5 +1,4 @@
 #include "io.h"
-#include "../using.h"
 
 using namespace io;
 
@@ -22,11 +21,11 @@ display::display ()
 
 void display::render_default ()
 {
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-    SDL_RenderClear(renderer);
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 100);
+    clear_render();
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    SDL_RenderDebugText(renderer, 216, 156, "Welcome to chip8 emulator!");
     SDL_RenderPresent(renderer);
-
-    SDL_Delay(5000);
 }
 
 display::~display ()
