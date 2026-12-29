@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/chip8.dir/link.d CMakeFiles/chip8.dir/main.cpp.o CMakeFiles/chip8.dir/driver.cpp.o CMakeFiles/chip8.dir/io/o.cpp.o CMakeFiles/chip8.dir/io/i.cpp.o CMakeFiles/chip8.dir/interpreter/interpreter.cpp.o CMakeFiles/chip8.dir/memory/memory.cpp.o CMakeFiles/chip8.dir/registers/register.cpp.o -o chip8  /usr/lib/libSDL3.so.0.4.22
