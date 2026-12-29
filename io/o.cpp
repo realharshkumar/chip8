@@ -65,3 +65,15 @@ bool display::draw_row (u8 startx, u8 y, u8 row)
 
     return overlap;
 }
+
+void display::file_not_found ()
+{
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0 , 255);
+    SDL_RenderClear(renderer);
+
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    SDL_RenderDebugText(renderer, 80.0f, 156.0f, "Put a .ch8 game file as the first argument of the executable");
+
+    SDL_RenderPresent(renderer);
+    SDL_Delay(5000);
+}

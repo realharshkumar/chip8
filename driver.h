@@ -5,12 +5,13 @@
 #include "io/io.h"
 #include <chrono>
 #include <thread>
+#include <SDL3/SDL.h>
 
 class driver {
 public:
     driver(char* file_);
     driver();
-
+    
     void handle_event(const SDL_Event& event);
 private:
     registers REGISTERS;

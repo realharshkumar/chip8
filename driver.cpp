@@ -6,11 +6,11 @@ driver::driver (char* file_)
 {
     start_game();
 }
-
 driver::driver ()
 {
-    std::cout<<"Pick a game to play from the storage!"<<std::endl;
-    // start_game();
+    io::display DISPLAY;
+
+    DISPLAY.file_not_found();
 }
 
 void driver::start_game ()
@@ -18,6 +18,7 @@ void driver::start_game ()
     interpreter INTERPRETER;
     io::display DISPLAY;
     io::keyboard KEYBOARD;
+    io::speaker SPEAKER;
 
     bool running = true;
     SDL_Event event;
@@ -37,8 +38,11 @@ void driver::start_game ()
         u8 dt = REGISTERS.get_timer("delay");
         if (dt>0) REGISTERS.set_timer("delay", dt-1);
         u8 st = REGISTERS.get_timer("sound");
-        if (st>0) REGISTERS.set_timer("sound", st-1);
-        
+        SPEAKER.make_sound_if(REGISTERS.get_timer("sound")>0);
+        if (st>0) {
+            REGISTERS.set_timer("sound", st-1);
+        }
+
         DISPLAY.present();
 
         std::this_thread::sleep_for(std::chrono::milliseconds(16));

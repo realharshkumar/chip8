@@ -62,3 +62,35 @@ bool keyboard::get_key_state (u8 key)
 {
     return key_state[key & 15];// leat significant hex digit(0xF) to cap the array acces
 }
+
+speaker::speaker ()
+{
+    SDL_AudioSpec spec{SDL_AUDIO_F32, 1, 44100};
+    stream = SDL_OpenAudioDeviceStream (SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    if (!stream) throw std::runtime_error(SDL_GetError());
+    SDL_ResumeAudioStreamDevice(stream);
+}
+
+speaker::~speaker()
+{
+    SDL_DestroyAudioStream(stream);
+}
+
+
+void speaker::make_sound_if (bool on)
+{
+    if (!on)
+    {
+        SDL_ClearAudioStream(stream);
+        return;
+    }
+
+    float samples[1024];
+    if (SDL_GetAudioStreamQueued(stream) < static_cast<int>(2 * sizeof(samples))) {
+        for (float& s: samples) {
+            s = (phase<50) ? 0.1f : -0.1f;
+            phase = (phase+1) % 100;
+        }
+        SDL_PutAudioStreamData(stream, samples, sizeof(samples));
+    }
+}

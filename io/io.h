@@ -37,10 +37,22 @@ namespace io {
         void present();
         void clear();
         bool draw_row(u8, u8, u8);
+        void file_not_found();
 
         private:
         SDL_Window* window;
         SDL_Renderer* renderer;
         pixels PIXELS{};
+    };
+
+    class speaker {
+        public:
+        speaker();
+        ~speaker();
+
+        void make_sound_if(bool);
+        private:
+        SDL_AudioStream* stream{};
+        int phase{};
     };
 }
