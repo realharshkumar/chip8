@@ -18,15 +18,19 @@ public:
     u8 get_timer(std::string timer);
     u16 get_I();
     u16 get_PC();
-    u8 get_SP();
+    u16 get_SP();
 
     void set_V(u8, u8);
     void set_I(u16);
     void set_PC(u16);
+    void set_timer(std::string timer, u8);
+    void popSTACK();
+    void pushSTACK(u16);
 private:
     std::array<u8, 16> general_purpose_registers{}; // {V0-f}
     std::array<u8, 2> special_purpose_registers{};  // {DT, ST}
     u16 I{};
     u16 PC{0x200};
-    u8 SP{};
+
+    stack STACK{};
 };

@@ -27,6 +27,17 @@ u8 registers::get_timer (std::string timer)
     }
 }
 
+void registers::set_timer (std::string timer, u8 value)
+{
+    if (timer=="delay") {
+        special_purpose_registers[0] = value;
+    } else if (timer=="sound") {
+        special_purpose_registers[1] = value;
+    } else {
+        throw std::invalid_argument("invalid timer name");
+    }
+}
+
 u16 registers::get_I ()
 {
     return I;
@@ -46,7 +57,17 @@ void registers::set_PC (u16 updated_PC_value)
     PC = updated_PC_value;
 }
 
-u8 registers::get_SP ()
+u16 registers::get_SP ()
 {
-    return SP;
+    return STACK.top();
+}
+
+void registers::popSTACK ()
+{
+    STACK.pop();
+}
+
+void registers::pushSTACK (u16 addr)
+{
+    STACK.push(addr);
 }

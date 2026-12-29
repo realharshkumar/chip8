@@ -20,10 +20,13 @@ namespace io {
         public:
         keyboard();
         void set_key_state (const SDL_Event& event);
+        bool get_key_state (u8);
+        key_info get_key_press ();
 
         private:
         std::array<bool ,16> key_state;
         std::map<SDL_Scancode, char> key_map;
+        key_info key_press;
     };
 
     class display {

@@ -60,11 +60,11 @@ u16 interpreter::combine (arg... nibble)
     return result;
 }
 
-void interpreter::run (memory& MEMORY, registers& REGISTERS, io::display& DISPLAY)
+bool interpreter::run (memory& MEMORY, registers& REGISTERS, io::display& DISPLAY, io::keyboard& KEYBOARD)
 {
     // DECODE
     u16 PC = REGISTERS.get_PC();
-    u8 byte1 = MEMORY.value_at(PC), byte2 = MEMORY.value_at(PC+1);
+    u8 byte1 = MEMORY.get_value_at(PC), byte2 = MEMORY.get_value_at(PC+1);
 
     nibble_4 nibbles = extract(byte1, byte2);
     u8 nibble1 = nibbles.at(0);
@@ -77,46 +77,285 @@ void interpreter::run (memory& MEMORY, registers& REGISTERS, io::display& DISPLA
 
     // EXECUTE
     switch (to_hex[nibble1]) {
-        case '0':// 0
+        case '0':
         {
-            if (to_hex[nibble2]=='0' && to_hex[nibble3]=='E' && to_hex[nibble4]=='0') {
-                DISPLAY.clear();
+            if (to_hex[nibble2]=='0' && to_hex[nibble3]=='E') {
+
+                if (to_hex[nibble4]=='0') {// CLS
+                    DISPLAY.clear();
+                } else if (to_hex[nibble4]=='E') {// RET
+                    REGISTERS.set_PC(REGISTERS.get_SP());
+                    REGISTERS.popSTACK();
+                }
+
             }
             break;
         }
-        case '1':
+        case '1':// JP addr
         {
             REGISTERS.set_PC(combine(nibble2, nibble3, nibble4));
             break;
         }
-        case '6':
+        case '2':// CALL addr
+        {
+            REGISTERS.pushSTACK(REGISTERS.get_PC());
+            REGISTERS.set_PC(combine(nibble2, nibble3, nibble4));
+            break;
+        }
+        case '3':// SE Vx, byte
+        {
+            u8 value = combine(nibble3, nibble4);
+
+            if (REGISTERS.get_V(nibble2) == value) {
+                REGISTERS.set_PC(REGISTERS.get_PC()+2);
+            }
+            break;
+        }
+        case '4':// SNE Vx, byte
+        {
+            u8 value = combine(nibble3, nibble4);
+
+            if (REGISTERS.get_V(nibble2) != value) {
+                REGISTERS.set_PC(REGISTERS.get_PC()+2);
+            }
+            break;
+        }
+        case '5':// SE Vx, Vy
+        {
+            if (nibble4 == 0) {
+                if (REGISTERS.get_V(nibble2) == REGISTERS.get_V(nibble3)) {
+                    REGISTERS.set_PC(REGISTERS.get_PC()+2);
+                }
+            }
+            break;
+        }
+        case '6':// LD Vx, byte
         {
             REGISTERS.set_V(nibble2, combine(nibble3, nibble4));
             break;
         }
-        case '7':
+        case '7':// ADD Vx, byte
         {
             REGISTERS.set_V(nibble2, REGISTERS.get_V(nibble2)+combine(nibble3, nibble4));
             break;
         }
-        case 'A':
+        case '8':
+        {
+            switch (to_hex[nibble4]) {
+                case '0':// LD Vx, Vy
+                {
+                    REGISTERS.set_V(nibble2, REGISTERS.get_V(nibble3));
+                    break;
+                }
+                case '1':// OR Vx, Vy
+                {
+                    REGISTERS.set_V(nibble2, (REGISTERS.get_V(nibble2) | REGISTERS.get_V(nibble3)));
+                    REGISTERS.set_V(15, 0);
+                    break;
+                }
+                case '2':// AND Vx, Vy
+                {
+                    REGISTERS.set_V(nibble2, (REGISTERS.get_V(nibble2) & REGISTERS.get_V(nibble3)));
+                    REGISTERS.set_V(15, 0);
+                    break;
+                }
+                case '3':// XOR Vx, Vy
+                {
+                    REGISTERS.set_V(nibble2, (REGISTERS.get_V(nibble2) ^ REGISTERS.get_V(nibble3)));
+                    REGISTERS.set_V(15, 0);
+                    break;
+                }
+                case '4':// ADD Vx, Vy
+                {
+                    u16 value = (u16)REGISTERS.get_V(nibble2) + REGISTERS.get_V(nibble3);
+                    REGISTERS.set_V(nibble2, (u8)value);
+                    REGISTERS.set_V(15, 0);
+                    
+                    if (value > 255) {
+                        REGISTERS.set_V(15, 1);
+                    }
+                    break;
+                }
+                case '5':// SUB Vx, Vy
+                {
+                    u8 Vx = REGISTERS.get_V(nibble2), Vy = REGISTERS.get_V(nibble3);
+                    REGISTERS.set_V(nibble2, Vx-Vy);
+                    REGISTERS.set_V(15, 0);
+                    
+                    if (Vx >= Vy) {
+                        REGISTERS.set_V(15, 1);
+                    }
+
+                    break;
+                }
+                case '6':// SHR Vx, {, Vy}
+                {
+                    u8 Vx = REGISTERS.get_V(nibble3);
+                    REGISTERS.set_V(nibble2, Vx>>1);
+                    REGISTERS.set_V(15, Vx & 1);
+                    break;
+                }
+                case '7':// SUBN Vx, Vy
+                {
+                    u8 Vx = REGISTERS.get_V(nibble2), Vy = REGISTERS.get_V(nibble3);
+                    REGISTERS.set_V(nibble2, Vy-Vx);
+                    REGISTERS.set_V(15, 0);
+                    
+                    if (Vy >= Vx) {
+                        REGISTERS.set_V(15, 1);
+                    }
+                    break;
+                }
+                case 'E':// SHL Vx {, Vy}
+                {
+                    u8 Vx = REGISTERS.get_V(nibble3);
+                    REGISTERS.set_V(nibble2, Vx<<1);
+                    REGISTERS.set_V(15, Vx>>7);
+                    break;
+                }
+            }
+            break;
+        }
+        case '9':
+        {
+            if (to_hex[nibble4] == '0') {
+                u8 Vx = REGISTERS.get_V(nibble2), Vy = REGISTERS.get_V(nibble3);
+
+                if (Vx!=Vy) {
+                    REGISTERS.set_PC(REGISTERS.get_PC()+2);
+                }
+            }
+
+            break;
+        }
+        case 'A':// LD I, addr
         {
             REGISTERS.set_I(combine(nibble2, nibble3, nibble4));
             break;
         }
-        case 'D':
+        case 'B':// JP V0, addr
+        {
+            REGISTERS.set_PC(combine(nibble2, nibble3, nibble4)+REGISTERS.get_V(0));
+            break;
+        }
+        case 'C':// RND VX, byte
+        {
+            static std::mt19937 gen{std::random_device{}()};
+            static std::uniform_int_distribution<int> dist(0, 255);
+
+            REGISTERS.set_V(nibble2, dist(gen) & combine(nibble3, nibble4));
+
+            break;
+        }
+        case 'D':// DRW Vx, Vy, nibble
         {
             u8 x0 = REGISTERS.get_V(nibble2)%64;
             u8 y0 = REGISTERS.get_V(nibble3)%32;
             REGISTERS.set_V(15, 0);
 
-            for (u8 row{0};row<nibble4;row++) {
-                u8 sprite_row = MEMORY.value_at(REGISTERS.get_I() + row);
-                if (DISPLAY.draw_row(x0, (y0+row)%32, sprite_row)) {
+            for (u8 row{0};row<nibble4 && y0+row<32;row++) {
+                u8 sprite_row = MEMORY.get_value_at(REGISTERS.get_I() + row);
+                if (DISPLAY.draw_row(x0, y0+row, sprite_row)) {
                     REGISTERS.set_V(15, 1);
+                }
+            }
+            return true;
+        }
+        case 'E':
+        {
+            if (to_hex[nibble3] == '9' && to_hex[nibble4] == 'E') {// SKP VX
+                if (KEYBOARD.get_key_state(REGISTERS.get_V(nibble2))) {
+                    REGISTERS.set_PC(REGISTERS.get_PC()+2);
+                }
+            } else if (to_hex[nibble3] == 'A' && to_hex[nibble4] == '1') {// SKNP Vx
+                if (!(KEYBOARD.get_key_state(REGISTERS.get_V(nibble2)))) {
+                    REGISTERS.set_PC(REGISTERS.get_PC()+2);
                 }
             }
             break;
         }
+        case 'F':
+        {
+            switch (to_hex[nibble3]) {
+                case '0':
+                {
+                    if (to_hex[nibble4] == '7') {// LD Vx, DT
+                        REGISTERS.set_V(nibble2, REGISTERS.get_timer("delay"));
+                    } else if (to_hex[nibble4] == 'A') {// LD Vx, K
+                        key_info key_press = KEYBOARD.get_key_press();
+
+                        if (key_press.first == false) {
+                            REGISTERS.set_PC(REGISTERS.get_PC()-2);
+                        } else {
+                            REGISTERS.set_V(nibble2, key_press.second);
+                        }
+                    }
+                    break;
+                }
+                case '1':
+                {
+                    switch (to_hex[nibble4]) {
+                        case '5':// LD DT, Vx
+                        {
+                            REGISTERS.set_timer("delay", REGISTERS.get_V(nibble2));
+                            break;
+                        }
+                        case '8':// LD ST, Vx
+                        {
+                            REGISTERS.set_timer("sound", REGISTERS.get_V(nibble2));
+                            break;
+                        }
+                        case 'E':// ADD I, Vx
+                        {
+                            REGISTERS.set_I(REGISTERS.get_I()+REGISTERS.get_V(nibble2));
+                            break;
+                        }
+                    }
+                    break;
+                }
+                case '2':
+                {
+                    if (to_hex[nibble4] == '9') {// LD F, Vx
+                        REGISTERS.set_I(MEMORY.get_digit_addr_of(REGISTERS.get_V(nibble2)));
+                    }
+                    break;
+                }
+                case '3':
+                {
+                    if (to_hex[nibble4] == '3') {// LD B, Vx
+                        u16 I = REGISTERS.get_I();
+                        u8 value = REGISTERS.get_V(nibble2);
+
+                        MEMORY.set_value_at(I, (value/100)%10);
+                        MEMORY.set_value_at(I+1, (value/10)%10);
+                        MEMORY.set_value_at(I+2, (value)%10);
+                    }
+                    break;
+                }
+                case '5':
+                {
+                    if (to_hex[nibble4] == '5') {// LD [I], Vx
+                        u16 I = REGISTERS.get_I();
+                        for (u8 i{0};i<=nibble2;i++) {
+                            MEMORY.set_value_at(I+i, REGISTERS.get_V(i));
+                        }
+                        REGISTERS.set_I(I + nibble2 + 1);
+                    }
+                    break;
+                }
+                case '6':
+                {
+                    if (to_hex[nibble4] == '5') {// LD Vx, [I]
+                        u16 I = REGISTERS.get_I();
+                        for (u8 i{0};i<=nibble2;i++) {
+                            REGISTERS.set_V(i, MEMORY.get_value_at(I+i));
+                        }
+                        REGISTERS.set_I(I + nibble2 + 1);
+                    }
+                    break;
+                }
+            }
+        }
     }
+    return false;
 }

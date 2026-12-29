@@ -54,9 +54,8 @@ bool display::draw_row (u8 startx, u8 y, u8 row)
 {
     bool overlap = false;
 
-    for (u8 col{0};col<8;col++) {
+    for (u8 col{0};col<8 && startx+col<64;col++) {
         u8 x = startx+col;
-        x%=64;
 
         if (!(row & (0x80>>col))) continue;
 

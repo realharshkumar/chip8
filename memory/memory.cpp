@@ -37,7 +37,17 @@ memory::memory (char* rom_path)
     }
 }
 
-u8 memory::value_at (u16 addr)
+u8 memory::get_value_at (u16 addr)
 {
     return RAM[addr];
+}
+
+u16 memory::get_digit_addr_of (u8 digit)
+{
+    return 0x050 + 5*digit;
+}
+
+void memory::set_value_at (u16 addr, u8 value)
+{
+    RAM[addr] = value;
 }

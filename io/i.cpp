@@ -42,11 +42,23 @@ void keyboard::set_key_state (const SDL_Event& event)
         
         char input_char = key_map[event.key.scancode];
         key_state[idx_of(input_char)] = true;
+        key_press = {true, idx_of(input_char)};
 
     } else if (event.type == SDL_EVENT_KEY_UP && key_map.find(event.key.scancode)!=key_map.end()) {
         
         char release_char = key_map[event.key.scancode];
         key_state[idx_of(release_char)] = false;
+        key_press.first = false;
 
     }
+}
+
+key_info keyboard::get_key_press ()
+{
+    return key_press;
+}
+
+bool keyboard::get_key_state (u8 key)
+{
+    return key_state[key & 15];// leat significant hex digit(0xF) to cap the array acces
 }

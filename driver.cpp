@@ -30,12 +30,15 @@ void driver::start_game ()
             }
         }
 
-        // Fetch for interpreter
-        {
-            u16 pc = REGISTERS.get_PC();
-            INTERPRETER.run(MEMORY, REGISTERS, DISPLAY);
+        for (int i=0;i<10;i++){
+            if (INTERPRETER.run(MEMORY, REGISTERS, DISPLAY, KEYBOARD)) break;
         }
-
+        
+        u8 dt = REGISTERS.get_timer("delay");
+        if (dt>0) REGISTERS.set_timer("delay", dt-1);
+        u8 st = REGISTERS.get_timer("sound");
+        if (st>0) REGISTERS.set_timer("sound", st-1);
+        
         DISPLAY.present();
 
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
